@@ -1,0 +1,66 @@
+# KDC Linked Data Explorer
+
+Interactive light-mode Linked Data workbench and 3D RDF Knowledge Graph demonstrating the research paper:
+
+> **"From Notes to Knowledge Management: Representing KDC Classification Notes as Linked Data for Automated Classification"**  
+> Haeryung Park & Seungmin Lee (DCMI 2026)
+
+---
+
+## Overview
+
+Traditional automated library classifiers rely on shallow keyword or statistical matching against class headings (`000–999`), ignoring unstructured classification notes that contain critical inclusion lists, scope definitions, historical relocations, auxiliary table directives, and *ClassElsewhere* redirections.
+
+**KDC Linked Data Explorer** runs self-contained in the browser using an in-memory TypeScript RDF Triple Store & Graph Traversal Engine (`src/engine/rdfEngine.ts`). It models Korean Decimal Classification (KDC 6th Edition) notes as machine-processable RDF triples (`Subject -> Predicate -> Object`) separated into **Internal Relations (`in:`)** and **External Relations (`ex:`)**, and includes a copy-ready Python `rdflib` + FastAPI reference implementation inside the **View Backend Code** drawer.
+
+---
+
+## Key Features
+
+### 1. Overview & Paper Architecture
+- **Problem vs. Solution Visual Comparison:** Contrasts shallow keyword-matching failures against multi-hop RDF graph traversal.
+- **Table 1 — KDC 6th Edition Note Distribution:** Interactive breakdown of all 12 note categories (`Inclusion` 41.05%, `SeeReference` 24.22%, `Example` 8.13%, `FormerHeading` 7.26%, `Relocation` 4.00%, `UseTable` 3.20%, `Definition` 2.75%, `Subdivision` 2.44%, `ClassElsewhere` 2.41%, `ClassHere` 2.16%, `Option` 1.70%, `Other` 0.68%) mapped to `in:` / `ex:` properties.
+- **Table 2 — Linked Data Relationship Properties:** Interactive schema explorer for all 7 ontology properties:
+  - **Internal (`in:`):** `in:hasDefinition`, `in:hasRelation`, `in:hasInstruction`, `in:hasValidity`
+  - **External (`ex:`):** `ex:isSynthesizedBy`, `ex:useTable`, `ex:hasAlternative`
+
+### 2. Step-by-Step Note-to-Triple Pipeline
+- Pre-loaded with the paper's Figure 2 example (**`026 일반 도서관` / General Libraries**), presets for `020`, `025`, and `027`, plus a **Custom KDC Note Input** mode.
+- Animates 4 transformation stages:
+  1. **Raw Human KDC Note**
+  2. **Note Type Classification**
+  3. **Internal (`in:`) vs. External (`ex:`) Property Mapping**
+  4. **W3C Turtle (`.ttl`) & JSON-LD Serialization** with a **Push to 3D Knowledge Graph** action.
+
+### 3. Interactive 3D Knowledge Graph Explorer
+- Light-mode (`#F8FAFC`) Three.js WebGL 3D force-directed graph with distinct composite node geometries for **KDC Classes** (Amber), **Internal Rule Literals** (Emerald), and **External Auxiliary Tables** (Indigo).
+- Features directional animated edge particles, relation filters (`All`, `Internal Only`, `External Only`), `Focus on 026 일반 도서관`, `Reset 3D Camera`, auto-rotate toggle, zero-re-render hover isolation, 800ms eased camera glides, and a **Node Inspector** side panel.
+
+### 4. Automated Classifier & Backend Code Inspector
+- **Automated Classification Playground:** Compare naive keyword guesses against multi-hop RDF graph traversal on benchmark titles (e.g., *"Hospital & Medical Library Operations"* redirecting from `026` to `027.66` via `in:hasInstruction` and `ex:isSynthesizedBy kdc:610`), complete with a **Logical Justification Trace** and highlighted 3D subgraph preview.
+- **View Backend Code Drawer:** Displays the live running TypeScript files (`rdfEngine.ts`, `kdcDataset.ts`, `Graph3DView.tsx`), Python `rdflib` + FastAPI reference files (`ontology.py`, `parser.py`, `classifier.py`, `main.py`), and dynamically serialized `generated_graph.ttl`.
+
+---
+
+## Project Structure
+
+```text
+├── index.html                        # Entry HTML with Inter & JetBrains Mono fonts
+├── metadata.json                     # Application metadata
+├── package.json                      # Dependencies and npm scripts
+├── vite.config.ts                    # Vite + Tailwind CSS configuration
+└── src/
+    ├── App.tsx                       # 3-zone navigation bar & shared RDF store state
+    ├── index.css                     # Light-mode design tokens & Tailwind v4 setup
+    ├── main.tsx                      # React root mount
+    ├── engine/
+    │   └── rdfEngine.ts              # In-memory RDF Triple Store, Turtle/JSON-LD serializer & classifier
+    ├── data/
+    │   ├── kdcDataset.ts             # Table 1, Table 2, Figure 2 presets & initial RDF graph
+    │   └── pythonReferenceFiles.ts   # Python rdflib + FastAPI reference implementation strings
+    └── components/
+        ├── OverviewView.tsx          # Paper architecture, Table 1 & Table 2 explorers
+        ├── PipelineView.tsx          # 4-stage Note-to-RDF transformation pipeline
+        ├── Graph3DView.tsx           # Light-mode Three.js 3D force-directed graph & node inspector
+        ├── ClassifierView.tsx        # Automated classifier playground & 3D reasoning preview
+        └── BackendCodeDrawer.tsx     # Code inspector drawer for TS, Python & live Turtle output
