@@ -1,0 +1,6 @@
+{
+  "name": "KDC Linked Data Explorer",
+  "description": "Interactive RDF Knowledge Graph and Automated Classification workbench demonstrating 'From Notes to Knowledge Management: Representing KDC Classification Notes as Linked Data for Automated Classification' (Park & Lee, DCMI 2026).",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
